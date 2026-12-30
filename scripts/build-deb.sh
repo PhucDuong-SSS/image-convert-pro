@@ -1,27 +1,24 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+version=$(cat VERSION)
+python -m PyInstaller --noconfirm --clean --onedir --name image-convert-pro launcher.py
 root=$(mktemp -d); trap 'rm -rf "$root"' EXIT
-mkdir -p "$root/DEBIAN" "$root/usr/lib/image-convert-pro" "$root/usr/bin" "$root/usr/share/applications"
-cp -r image_convert "$root/usr/lib/image-convert-pro/"
-find "$root" -name __pycache__ -type d -exec rm -rf {} +
-cat > "$root/DEBIAN/control" <<'EOF'
+mkdir -p "$root/DEBIAN" "$root/opt" "$root/usr/bin" "$root/usr/share/applications" release
+cp -a dist/image-convert-pro "$root/opt/"
+arch=$(dpkg --print-architecture)
+cat > "$root/DEBIAN/control" <<CONTROL
 Package: image-convert-pro
-Version: 1.0.0
-Architecture: all
+Version: $version
+Architecture: $arch
 Maintainer: Image Convert Pro contributors
-Depends: python3, python3-pil, python3-pyside6.qtwidgets
+Depends: libc6, libgl1, libegl1, libdbus-1-3, libxkbcommon-x11-0, libxcb-cursor0, libxcb-icccm4, libxcb-image0, libxcb-keysyms1, libxcb-render-util0, libxcb-xinerama0, libxcb-randr0, libxcb-shape0, libxcb-xfixes0, libxcb-sync1, libxcb-xkb1, libfontconfig1
 Section: graphics
 Priority: optional
 Description: Offline GUI and CLI batch image converter
-EOF
-cat > "$root/usr/bin/image-convert-pro" <<'EOF'
-#!/bin/sh
-export PYTHONPATH=/usr/lib/image-convert-pro${PYTHONPATH:+:$PYTHONPATH}
-exec /usr/bin/python3 -m image_convert "$@"
-EOF
-chmod 755 "$root/usr/bin/image-convert-pro"
-cat > "$root/usr/share/applications/image-convert-pro.desktop" <<'EOF'
+CONTROL
+ln -s /opt/image-convert-pro/image-convert-pro "$root/usr/bin/image-convert-pro"
+cat > "$root/usr/share/applications/image-convert-pro.desktop" <<'DESKTOP'
 [Desktop Entry]
 Name=Image Convert Pro
 Exec=image-convert-pro
@@ -29,6 +26,5 @@ Icon=image-x-generic
 Type=Application
 Categories=Graphics;Utility;
 Terminal=false
-EOF
-mkdir -p dist
-dpkg-deb --root-owner-group --build "$root" dist/image-convert-pro_1.0.0_all.deb
+DESKTOP
+dpkg-deb --root-owner-group --build "$root" "release/image-convert-pro_${version}_linux_${arch}.deb"

@@ -1,8 +1,9 @@
 import argparse,csv,sys
+from . import __version__
 from .core import Options,batch,FORMATS
 
 def main():
-    p=argparse.ArgumentParser(description='Offline image converter'); p.add_argument('paths',nargs='*'); p.add_argument('-o','--output'); p.add_argument('--format',choices=FORMATS,default='webp'); p.add_argument('--width',type=int,default=0); p.add_argument('--height',type=int,default=0); p.add_argument('--mode',choices=['fit','crop','stretch','pad'],default='fit'); p.add_argument('--quality',type=int,default=85); p.add_argument('--max-kb',type=int,default=0); p.add_argument('--prefix',default=''); p.add_argument('--workers',type=int,default=4); p.add_argument('--csv'); a=p.parse_args()
+    p=argparse.ArgumentParser(description='Offline image converter'); p.add_argument('paths',nargs='*'); p.add_argument('-o','--output'); p.add_argument('--format',choices=FORMATS,default='webp'); p.add_argument('--width',type=int,default=0); p.add_argument('--height',type=int,default=0); p.add_argument('--mode',choices=['fit','crop','stretch','pad'],default='fit'); p.add_argument('--quality',type=int,default=85); p.add_argument('--max-kb',type=int,default=0); p.add_argument('--prefix',default=''); p.add_argument('--workers',type=int,default=4); p.add_argument('--csv'); p.add_argument('--version',action='version',version=__version__); a=p.parse_args()
     if not a.paths:
         from .gui import launch
         return launch()
