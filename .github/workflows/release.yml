@@ -40,8 +40,37 @@ jobs:
           name: release-${{ matrix.os }}
           path: release/*
           if-no-files-found: error
-  publish:
+  linux-compatibility:
     needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-ubuntu-22.04
+          path: release
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth libgtk-3-0$(if [ "$(lsb_release -rs)" = 24.04 ]; then echo t64; fi) dconf-gsettings-backend gvfs
+          sudo apt-get install -y ./release/*.deb
+          image-convert-pro --version | grep -Fx "${GITHUB_REF_NAME#v}"
+          for lib in gio glib gmodule gobject gthread; do
+            test ! -e "/opt/image-convert-pro/_internal/lib${lib}-2.0.so.0"
+          done
+          set +e
+          timeout 15s xvfb-run -a image-convert-pro >gui.log 2>&1
+          status=$?
+          set -e
+          cat gui.log
+          test "$status" -eq 124
+          if grep -Ei 'undefined symbol|Failed to load module|symbol lookup error|could not load the Qt platform plugin' gui.log; then
+            exit 1
+          fi
+  publish:
+    needs: [build, linux-compatibility]
     runs-on: ubuntu-22.04
     permissions:
       contents: write

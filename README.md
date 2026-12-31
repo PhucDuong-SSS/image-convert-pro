@@ -1,23 +1,27 @@
-# Image Convert Pro v1.1.0
+# Image Convert Pro v1.1.1
 
 Công cụ desktop và CLI chuyển đổi, resize, nén, đổi tên ảnh hàng loạt. Python + PySide6 + Pillow. Xử lý offline, không gửi ảnh lên mạng.
 
+### Thay đổi v1.1.1
+
+Linux: sử dụng GLib/GIO của hệ điều hành để tránh xung đột GTK trên Ubuntu 24.04. CI kiểm tra bộ cài trên Ubuntu 22.04 và 24.04.
+
 ## 1. Cài đặt từ GitHub Releases
 
-Mở repository → Releases → v1.1.0 → Assets. Repo private yêu cầu tài khoản được cấp quyền. Các file sau sẽ xuất hiện khi workflow Release chạy thành công:
+Mở repository → Releases → v1.1.1 → Assets. Repo private yêu cầu tài khoản được cấp quyền. Các file sau sẽ xuất hiện khi workflow Release chạy thành công:
 
 | Hệ điều hành | File |
 |---|---|
-| Ubuntu x64 | `image-convert-pro_1.1.0_linux_amd64.deb` |
-| Windows x64 | `image-convert-pro_1.1.0_windows_x64_setup.exe` hoặc `image-convert-pro_1.1.0_windows_x64_portable.zip` |
-| macOS Apple Silicon | `image-convert-pro_1.1.0_macos_arm64.dmg` |
-| macOS Intel | `image-convert-pro_1.1.0_macos_x86_64.dmg` |
+| Ubuntu x64 | `image-convert-pro_1.1.1_linux_amd64.deb` |
+| Windows x64 | `image-convert-pro_1.1.1_windows_x64_setup.exe` hoặc `image-convert-pro_1.1.1_windows_x64_portable.zip` |
+| macOS Apple Silicon | `image-convert-pro_1.1.1_macos_arm64.dmg` |
+| macOS Intel | `image-convert-pro_1.1.1_macos_x86_64.dmg` |
 | macOS CLI | ZIP có hậu tố `_cli.zip`, chọn đúng kiến trúc |
 
 ### Ubuntu
 
 ```bash
-sudo apt install ./image-convert-pro_1.1.0_linux_amd64.deb
+sudo apt install ./image-convert-pro_1.1.1_linux_amd64.deb
 image-convert-pro
 ```
 
@@ -106,13 +110,13 @@ Ví dụ phát hành lần đầu sau khi áp dụng bản nâng cấp:
 
 ```bash
 git add .
-git commit -m 'feat: cross-platform v1.1.0'
+git commit -m 'feat: cross-platform v1.1.1'
 git push origin main
-git tag -a v1.1.0 -m 'Cross-platform release'
-git push origin v1.1.0
+git tag -a v1.1.1 -m 'Cross-platform release'
+git push origin v1.1.1
 ```
 
-Vào Actions → Release để xem tiến độ. Sau khi xanh, mở Releases hoặc chạy `gh release view v1.1.0`. Tải từ thư mục repo bằng `gh release download v1.1.0 --pattern '*.deb'`. Nếu đứng ngoài repo, thêm `--repo TEN_OWNER/image-convert-pro` với owner thật.
+Vào Actions → Release để xem tiến độ. Sau khi xanh, mở Releases hoặc chạy `gh release view v1.1.1`. Tải từ thư mục repo bằng `gh release download v1.1.1 --pattern '*.deb'`. Nếu đứng ngoài repo, thêm `--repo TEN_OWNER/image-convert-pro` với owner thật.
 
 Phiên bản tiếp theo: cập nhật VERSION và `image_convert/__init__.py` cùng giá trị, chạy test, commit, push, tạo tag mới. Workflow từ chối tag/version không khớp. Nếu build lỗi, đọc log, sửa code và dùng tag phiên bản mới; không ghi đè release đã phát hành. Nếu lỗi hạ tầng tạm thời, rerun failed jobs.
 
